@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="th" class="antialiased">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractal Studio — ห้องทดลองเรขาคณิตแฟร็กทัล</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Editorial & Technical Fonts: IBM Plex Sans Thai, IBM Plex Mono, Newsreader (Math Italics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500;1,6..72,600&display=swap" rel="stylesheet">
+
+  <script>
+    // Configure Tailwind with class-based dark mode and custom scientific typography
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: {
+              50: '#FAF9F5',
+              100: '#F4F2EC',
+              200: '#E5E2D9',
+              300: '#D1CDC0',
+            },
+            obsidian: {
+              950: '#0B0D11',
+              900: '#11141B',
+              800: '#1A1F29',
+              700: '#272E3D',
+            },
+            vermilion: {
+              600: '#C2410C',
+              500: '#D9531E',
+              400: '#F07444',
+            },
+            prussian: {
+              800: '#1A365D',
+              700: '#1E40AF',
+              400: '#60A5FA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-paper-100 text-stone-900 dark:bg-obsidian-950 dark:text-slate-100 font-sans min-h-screen lg:h-screen lg:overflow-hidden flex flex-col selection:bg-vermilion-600/20 selection:text-vermilion-600 dark:selection:bg-prussian-400/25">
+
+  <!-- ==================== STUDIO HEADER BAR ==================== -->
+  <header class="shrink-0 bg-paper-50/95 dark:bg-obsidian-900/95 backdrop-blur-sm border-b border-paper-200 dark:border-obsidian-700 z-30">
+    <div class="px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+
+      <!-- Left: Minimalist Studio Wordmark -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-7 h-7 rounded-md border border-stone-900/20 dark:border-slate-100/20 flex items-center justify-center shrink-0 text-stone-900 dark:text-slate-100">
+          <!-- Custom Geometric Koch Star Emblem -->
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <polygon points="12,2.5 14.8,7.3 20.3,7.3 17.5,12 20.3,16.7 14.8,16.7 12,21.5 9.2,16.7 3.7,16.7 6.5,12 3.7,7.3 9.2,7.3"/>
+          </svg>
+        </div>
+        <div class="flex items-baseline gap-2.5 truncate">
+          <span class="text-sm sm:text-[15px] font-semibold tracking-tight text-stone-900 dark:text-slate-100">Fractal Studio</span>
+          <span class="hidden md:inline text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-slate-400">เรขาคณิตทำซ้ำ</span>
+        </div>
+      </div>
+
+      <!-- Center: Desktop Segmented Fractal Selector -->
+      <nav id="fractalNavDesktop" class="hidden md:flex items-center border border-paper-200 dark:border-obsidian-700 bg-paper-100/80 dark:bg-obsidian-950/80 p-0.5 rounded-lg" role="tablist" aria-label="เลือกแฟร็กทัล">
+        <button type="button" data-fractal="koch" class="fractal-tab flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M2 13h4.5l3.5-6.5L13.5 13H18"/>
+          </svg>
+          <span>เกล็ดหิมะคอคห์</span>
+        </button>
+        <button type="button" data-fractal="sierpinski" class="fractal-tab flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <polygon points="10,3 17,16 3,16"/>
+            <polygon points="10,16 6.5,9.5 13.5,9.5"/>
+          </svg>
+          <span>เซียร์พินสกี</span>
+        </button>
+        <button type="button" data-fractal="tree" class="fractal-tab flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M10 17v-6m0 0L6 7m4 4l4-4M6 7L4 4m2 3l2-3m6 3l-2-3m2 3l2-3"/>
+          </svg>
+          <span>ต้นไม้แฟร็กทัล</span>
+        </button>
+        <button type="button" data-fractal="dragon" class="fractal-tab flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 13V9h4V5h4v4h4v4h-4"/>
+          </svg>
+          <span>เส้นโค้งมังกร</span>
+        </button>
+      </nav>
+
+      <!-- Right: Precision Utility Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Toggle Drafting Grid -->
+        <button id="gridToggleBtn" type="button" class="h-8 px-2.5 rounded-md border border-paper-200 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-800/60 hover:bg-paper-200/60 dark:hover:bg-obsidian-800 text-stone-700 dark:text-slate-300 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer" title="เปิด/ปิดตารางมิลลิเมตร">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 7h14M3 13h14M7 3v14M13 3v14"/>
+          </svg>
+          <span class="hidden sm:inline">กริด</span>
+        </button>
+
+        <!-- Export High-Res PNG -->
+        <button id="exportPngBtn" type="button" class="h-8 px-2.5 rounded-md border border-paper-200 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-800/60 hover:bg-paper-200/60 dark:hover:bg-obsidian-800 text-stone-700 dark:text-slate-300 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer" title="บันทึกภาพความละเอียดสูง (PNG)">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/>
+          </svg>
+          <span class="hidden sm:inline">บันทึกภาพ</span>
+        </button>
+
+        <!-- Light (Paper) / Dark (Obsidian) Studio Theme Switch -->
+        <button id="themeToggleBtn" type="button" class="w-8 h-8 rounded-md border border-paper-200 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-800/60 hover:bg-paper-200/60 dark:hover:bg-obsidian-800 text-stone-700 dark:text-slate-200 flex items-center justify-center transition cursor-pointer" title="สลับโหมดกระดาษร่าง / โหมดมืด" aria-label="สลับโหมดสี">
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="w-3.5 h-3.5 block dark:hidden" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16.5 11.5A6.5 6.5 0 0 1 8.5 3.5a6.5 6.5 0 1 0 8 8Z"/>
+          </svg>
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="w-3.5 h-3.5 hidden dark:block" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="10" cy="10" r="3.5"/>
+            <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Fractal Selector Strip -->
+    <div class="md:hidden border-t border-paper-200 dark:border-obsidian-700 px-3 py-1.5 overflow-x-auto">
+      <nav class="flex items-center gap-1 min-w-max" role="tablist" aria-label="เลือกแฟร็กทัลบนมือถือ">
+        <button type="button" data-fractal="koch" class="fractal-tab px-2.5 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">เกล็ดหิมะคอคห์</button>
+        <button type="button" data-fractal="sierpinski" class="fractal-tab px-2.5 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">เซียร์พินสกี</button>
+        <button type="button" data-fractal="tree" class="fractal-tab px-2.5 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">ต้นไม้แฟร็กทัล</button>
+        <button type="button" data-fractal="dragon" class="fractal-tab px-2.5 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">เส้นโค้งมังกร</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STUDIO WORKSPACE ==================== -->
+  <div class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+
+    <!-- ==================== LEFT / CENTER: FULL-BLEED INTERACTIVE DRAFTING CANVAS ==================== -->
+    <main id="canvasViewport" class="relative flex-1 h-[56vh] min-h-[360px] sm:h-[62vh] lg:h-auto bg-paper-100 dark:bg-obsidian-950 select-none touch-none overflow-hidden">
+
+      <!-- High-DPI HTML5 Canvas -->
+      <canvas id="fractalCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- Top-Left Minimal Technical Spec Readout -->
+      <div class="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 pointer-events-none flex flex-col gap-1">
+        <div class="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-md bg-paper-50/85 dark:bg-obsidian-900/80 backdrop-blur-md border border-paper-200 dark:border-obsidian-700 text-xs">
+          <span id="hudFractalCode" class="font-mono font-semibold text-stone-900 dark:text-slate-100">KOCH-SF</span>
+          <span class="w-px h-3 bg-paper-300 dark:bg-obsidian-700"></span>
+          <span class="text-stone-500 dark:text-slate-400 font-serif italic text-sm leading-none">n</span>
+          <span id="hudStepVal" class="font-mono font-semibold text-vermilion-600 dark:text-vermilion-400 tabular-nums -ml-1.5">= 2</span>
+          <span class="w-px h-3 bg-paper-300 dark:bg-obsidian-700"></span>
+          <span id="hudZoomVal" class="font-mono text-stone-600 dark:text-slate-300 tabular-nums">1.00×</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Precision Camera Controls -->
+      <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 flex flex-col rounded-lg overflow-hidden border border-paper-200 dark:border-obsidian-700 bg-paper-50/90 dark:bg-obsidian-900/85 backdrop-blur-md shadow-sm">
+        <button id="zoomInBtn" type="button" class="w-9 h-9 flex items-center justify-center text-stone-700 dark:text-slate-200 hover:bg-paper-200/70 dark:hover:bg-obsidian-800 transition cursor-pointer border-b border-paper-200 dark:border-obsidian-700" title="ซูมเข้า (+)" aria-label="ซูมเข้า">
+          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 5v10M5 10h10"/></svg>
+        </button>
+        <button id="zoomOutBtn" type="button" class="w-9 h-9 flex items-center justify-center text-stone-700 dark:text-slate-200 hover:bg-paper-200/70 dark:hover:bg-obsidian-800 transition cursor-pointer border-b border-paper-200 dark:border-obsidian-700" title="ซูมออก (−)" aria-label="ซูมออก">
+          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 10h10"/></svg>
+        </button>
+        <button id="resetViewBtn" type="button" class="w-9 h-9 flex items-center justify-center text-stone-700 dark:text-slate-200 hover:bg-paper-200/70 dark:hover:bg-obsidian-800 transition cursor-pointer" title="จัดกึ่งกลางและรีเซ็ตซูม (1:1)" aria-label="รีเซ็ตมุมมอง">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom-Left CAD Scale Bar & Live Pointer Coordinates -->
+      <div class="absolute bottom-20 sm:bottom-4 left-3.5 sm:left-4 pointer-events-none flex flex-col gap-1.5">
+        <!-- Dynamic Scale Ruler -->
+        <div class="flex flex-col items-start gap-0.5">
+          <span id="scaleBarLabel" class="font-mono text-[10px] text-stone-500 dark:text-slate-400 tabular-nums">0.50 u</span>
+          <div id="scaleBarGraphic" class="h-1.5 border-b border-l border-r border-stone-500/80 dark:border-slate-400/80 transition-all duration-100" style="width: 72px;"></div>
+        </div>
+        <!-- Subtle Coordinate Readout (Desktop) -->
+        <div id="coordReadout" class="hidden sm:block font-mono text-[10px] text-stone-400 dark:text-slate-500 tabular-nums">
+          x: 0.000 &nbsp; y: 0.000
+        </div>
+      </div>
+
+      <!-- Bottom-Center Floating Precision Iteration Timeline -->
+      <div class="absolute bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[430px] max-w-[calc(100%-1.5rem)] z-10">
+        <div class="bg-paper-50/92 dark:bg-obsidian-900/90 backdrop-blur-md border border-paper-200 dark:border-obsidian-700 rounded-xl px-3 py-2 shadow-sm flex items-center gap-2.5">
+
+          <!-- Play / Pause Button -->
+          <button id="playBtn" type="button" class="w-8 h-8 rounded-lg bg-stone-900 hover:bg-stone-700 dark:bg-slate-100 dark:hover:bg-slate-300 text-paper-50 dark:text-obsidian-950 flex items-center justify-center shrink-0 transition cursor-pointer" title="เล่น/หยุดแอนิเมชัน (Space)" aria-label="เล่นหรือหยุดแอนิเมชัน">
+            <svg id="playIconSvg" class="w-3.5 h-3.5 translate-x-[0.5px]" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M4 2.75a.75.75 0 0 1 1.14-.64l8.25 5.25a.75.75 0 0 1 0 1.28l-8.25 5.25A.75.75 0 0 1 4 13.25V2.75Z"/>
+            </svg>
+            <svg id="pauseIconSvg" class="w-3.5 h-3.5 hidden" viewBox="0 0 16 16" fill="currentColor">
+              <rect x="3.5" y="2.5" width="3" height="11" rx="0.75"/>
+              <rect x="9.5" y="2.5" width="3" height="11" rx="0.75"/>
+            </svg>
+          </button>
+
+          <!-- Step Prev -->
+          <button id="prevStepBtn" type="button" class="w-7 h-7 rounded-md hover:bg-paper-200/70 dark:hover:bg-obsidian-800 text-stone-700 dark:text-slate-300 flex items-center justify-center shrink-0 transition cursor-pointer disabled:opacity-30" title="ย้อนกลับ 1 ขั้น (←)" aria-label="ลดรอบการทำซ้ำ">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+          </button>
+
+          <!-- Precision Range Scrubber -->
+          <div class="flex-1 flex flex-col gap-1 min-w-0">
+            <div class="flex items-center justify-between text-[11px] leading-none">
+              <span class="text-stone-500 dark:text-slate-400">รอบทำซ้ำ (<span class="font-serif italic text-xs">n</span>)</span>
+              <span id="sliderReadout" class="font-mono font-semibold text-stone-900 dark:text-slate-100 tabular-nums">2 / 6</span>
+            </div>
+            <input id="iterSlider" type="range" min="0" max="6" value="2" step="1" class="w-full appearance-none h-[2px] bg-paper-300 dark:bg-obsidian-700 rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-stone-900 dark:[&::-webkit-slider-thumb]:bg-slate-100 [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-paper-50 dark:[&::-webkit-slider-thumb]:border-obsidian-900 [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-stone-900 [&::-moz-range-thumb]:border-0">
+          </div>
+
+          <!-- Step Next -->
+          <button id="nextStepBtn" type="button" class="w-7 h-7 rounded-md hover:bg-paper-200/70 dark:hover:bg-obsidian-800 text-stone-700 dark:text-slate-300 flex items-center justify-center shrink-0 transition cursor-pointer disabled:opacity-30" title="เพิ่ม 1 ขั้น (→)" aria-label="เพิ่มรอบการทำซ้ำ">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Keyboard / Gesture Hint (Bottom-Right, Desktop only) -->
+      <div class="hidden xl:flex items-center gap-2 absolute bottom-4 right-4 pointer-events-none text-[10px] font-mono text-stone-400 dark:text-slate-500">
+        <span>ลากเพื่อเลื่อน</span>
+        <span>·</span>
+        <span>สโครลเพื่อซูม</span>
+        <span>·</span>
+        <span>←/→ เปลี่ยนขั้น</span>
+      </div>
+    </main>
+
+    <!-- ==================== RIGHT: STRUCTURED MATHEMATICAL INSPECTOR ==================== -->
+    <aside class="w-full lg:w-[370px] xl:w-[400px] shrink-0 bg-paper-50 dark:bg-obsidian-900 border-t lg:border-t-0 lg:border-l border-paper-200 dark:border-obsidian-700 flex flex-col lg:overflow-hidden">
+
+      <!-- Inspector Top Header: Active Fractal Title -->
+      <div class="px-5 pt-4 pb-3 border-b border-paper-200 dark:border-obsidian-700">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h1 id="inspectorTitle" class="text-base font-semibold text-stone-900 dark:text-slate-100 leading-snug">เกล็ดหิมะคอคห์</h1>
+            <p id="inspectorSubtitle" class="text-xs font-mono text-stone-500 dark:text-slate-400 mt-0.5">Koch Snowflake • Helge von Koch, 1904</p>
+          </div>
+          <span id="inspectorDimBadge" class="shrink-0 px-2 py-0.5 rounded border border-paper-200 dark:border-obsidian-700 bg-paper-100 dark:bg-obsidian-800 font-mono text-[11px] font-medium text-stone-700 dark:text-slate-300 tabular-nums">D ≈ 1.262</span>
+        </div>
+
+        <!-- Inspector Sub-Tabs (Analysis | Proof | Style) -->
+        <div class="mt-3.5 flex items-center gap-5 border-b border-paper-200 dark:border-obsidian-700 -mb-[13px]" role="tablist">
+          <button type="button" data-panel="analysis" class="inspector-tab pb-2.5 text-xs font-semibold border-b-2 border-stone-900 dark:border-slate-100 text-stone-900 dark:text-slate-100 transition cursor-pointer">
+            ข้อมูลและกราฟ
+          </button>
+          <button type="button" data-panel="proof" class="inspector-tab pb-2.5 text-xs font-medium border-b-2 border-transparent text-stone-500 dark:text-slate-400 hover:text-stone-800 dark:hover:text-slate-200 transition cursor-pointer">
+            บทพิสูจน์ทีละขั้น
+          </button>
+          <button type="button" data-panel="style" class="inspector-tab pb-2.5 text-xs font-medium border-b-2 border-transparent text-stone-500 dark:text-slate-400 hover:text-stone-800 dark:hover:text-slate-200 transition cursor-pointer">
+            การแสดงผล
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Inspector Body -->
+      <div class="flex-1 lg:overflow-y-auto px-5 py-4 space-y-5">
+
+        <!-- ==================== TAB 1: ANALYSIS & CONVERGENCE ==================== -->
+        <section id="panel-analysis" class="inspector-panel space-y-5">
+
+          <!-- Brief Editorial Description -->
+          <p id="fractalSummary" class="text-[13px] leading-relaxed text-stone-600 dark:text-slate-300">
+            เริ่มจากสามเหลี่ยมด้านเท่า แล้วแบ่งแต่ละด้านออกเป็น 3 ส่วนเท่ากัน จากนั้นแทนที่ช่วงกลางด้วยยอดสามเหลี่ยมด้านเท่าซ้ำไปเรื่อยๆ อย่างไม่สิ้นสุด
+          </p>
+
+          <!-- Koch Variant Segmented Toggle (Snowflake vs Single Curve) -->
+          <div id="kochVariantRow" class="flex items-center justify-between gap-2 py-2 border-y border-paper-200 dark:border-obsidian-700">
+            <span class="text-xs font-medium text-stone-600 dark:text-slate-300">รูปแบบตั้งต้น</span>
+            <div class="inline-flex rounded-md border border-paper-200 dark:border-obsidian-700 bg-paper-100 dark:bg-obsidian-950 p-0.5 text-[11px]">
+              <button type="button" data-koch-mode="snowflake" class="koch-mode-btn px-2.5 py-1 rounded font-medium cursor-pointer transition">เกล็ดหิมะปิด</button>
+              <button type="button" data-koch-mode="curve" class="koch-mode-btn px-2.5 py-1 rounded font-medium cursor-pointer transition">เส้นโค้งเดี่ยว</button>
+            </div>
+          </div>
+
+          <!-- Fractal Tree Live Parameters (Shown only in Tree mode) -->
+          <div id="treeParamsBlock" class="hidden space-y-3 py-3 border-y border-paper-200 dark:border-obsidian-700">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="angleSlider" class="text-stone-600 dark:text-slate-300">มุมแตกกิ่ง (<span class="font-serif italic">θ</span>)</label>
+                <span id="angleValLabel" class="font-mono font-semibold text-stone-900 dark:text-slate-100 tabular-nums">28°</span>
+              </div>
+              <input id="angleSlider" type="range" min="10" max="65" value="28" step="1" class="w-full appearance-none h-[2px] bg-paper-300 dark:bg-obsidian-700 rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-stone-900 dark:[&::-webkit-slider-thumb]:bg-slate-100">
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="ratioSlider" class="text-stone-600 dark:text-slate-300">อัตราส่วนความยาว (<span class="font-serif italic">r</span>)</label>
+                <span id="ratioValLabel" class="font-mono font-semibold text-stone-900 dark:text-slate-100 tabular-nums">0.68</span>
+              </div>
+              <input id="ratioSlider" type="range" min="0.38" max="0.78" value="0.68" step="0.01" class="w-full appearance-none h-[2px] bg-paper-300 dark:bg-obsidian-700 rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-stone-900 dark:[&::-webkit-slider-thumb]:bg-slate-100">
+              <div class="flex justify-between text-[10px] font-mono text-stone-400 dark:text-slate-500 mt-1">
+                <span>0.38 (ลู่เข้า)</span>
+                <span>0.50 (จุดวิกฤต)</span>
+                <span>0.78 (ลู่ออก)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Precision Typographic Metrics Table (Hairline rows, no loud boxes) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-slate-400">ค่าทางคณิตศาสตร์ที่รอบปัจจุบัน</h2>
+              <span id="tableStepTag" class="font-mono text-[11px] font-semibold text-vermilion-600 dark:text-vermilion-400 tabular-nums">n = 2</span>
+            </div>
+
+            <dl class="divide-y divide-paper-200 dark:divide-obsidian-700 border-y border-paper-200 dark:border-obsidian-700">
+              <!-- Row 1 -->
+              <div class="py-2.5 flex items-baseline justify-between gap-3">
+                <div>
+                  <dt id="m1Label" class="text-xs font-medium text-stone-700 dark:text-slate-300">จำนวนส่วนของเส้น</dt>
+                  <div id="m1Formula" class="text-[11px] font-mono text-stone-400 dark:text-slate-500">N(n) = 3 · 4ⁿ</div>
+                </div>
+                <dd id="m1Val" class="font-mono text-sm font-semibold text-stone-900 dark:text-slate-100 tabular-nums text-right">48</dd>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="py-2.5 flex items-baseline justify-between gap-3">
+                <div>
+                  <dt id="m2Label" class="text-xs font-medium text-stone-700 dark:text-slate-300">ความยาวเส้นรอบรูป</dt>
+                  <div id="m2Formula" class="text-[11px] font-mono text-stone-400 dark:text-slate-500">P(n) = 3 · (4/3)ⁿ</div>
+                </div>
+                <div class="text-right">
+                  <dd id="m2Val" class="font-mono text-sm font-semibold text-vermilion-600 dark:text-vermilion-400 tabular-nums">5.3333</dd>
+                  <div id="m2Limit" class="text-[10px] font-mono text-stone-500 dark:text-slate-400">lim → ∞</div>
+                </div>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="py-2.5 flex items-baseline justify-between gap-3">
+                <div>
+                  <dt id="m3Label" class="text-xs font-medium text-stone-700 dark:text-slate-300">พื้นที่สัมพัทธ์ (A₀ = 1)</dt>
+                  <div id="m3Formula" class="text-[11px] font-mono text-stone-400 dark:text-slate-500">A(n) = 1 + ⅗(1 − (4/9)ⁿ)</div>
+                </div>
+                <div class="text-right">
+                  <dd id="m3Val" class="font-mono text-sm font-semibold text-prussian-700 dark:text-prussian-400 tabular-nums">1.4815</dd>
+                  <div id="m3Limit" class="text-[10px] font-mono text-stone-500 dark:text-slate-400">lim → 1.6000</div>
+                </div>
+              </div>
+
+              <!-- Row 4 -->
+              <div class="py-2.5 flex items-baseline justify-between gap-3">
+                <div>
+                  <dt id="m4Label" class="text-xs font-medium text-stone-700 dark:text-slate-300">มิติเฮาส์ดอร์ฟฟ์ / ความคล้าย</dt>
+                  <div id="m4Formula" class="text-[11px] font-mono text-stone-400 dark:text-slate-500">D = ln(4) / ln(3)</div>
+                </div>
+                <dd id="m4Val" class="font-mono text-sm font-semibold text-stone-900 dark:text-slate-100 tabular-nums text-right">1.2619</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Publication-Grade Convergence Plot (Tufte-inspired minimal SVG) -->
+          <div>
+            <div class="flex items-baseline justify-between mb-2">
+              <h2 class="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-slate-400">พฤติกรรมลิมิต (Limit Trend)</h2>
+              <span id="chartCaption" class="text-[11px] text-stone-500 dark:text-slate-400">n = 0 ถึง 6</span>
+            </div>
+            <div id="convergencePlot" class="w-full rounded-lg border border-paper-200 dark:border-obsidian-700 bg-paper-100/60 dark:bg-obsidian-950/60 p-3"></div>
+          </div>
+
+          <!-- Quick Visual Guides (Directly accessible while exploring) -->
+          <div class="space-y-2 pt-1">
+            <label class="flex items-center justify-between gap-3 py-1.5 cursor-pointer group">
+              <div>
+                <div class="text-xs font-medium text-stone-800 dark:text-slate-200 group-hover:text-stone-950 dark:group-hover:text-white">เน้นส่วนที่เกิดใหม่ในรอบล่าสุด</div>
+                <div class="text-[11px] text-stone-500 dark:text-slate-400">แยกสีส่วนที่เปลี่ยนในขั้นปัจจุบันให้สังเกตง่าย</div>
+              </div>
+              <input id="highlightToggle" type="checkbox" checked class="w-4 h-4 rounded border-paper-300 dark:border-obsidian-700 accent-vermilion-600 cursor-pointer shrink-0">
+            </label>
+
+            <label id="boundingCircleRow" class="flex items-center justify-between gap-3 py-1.5 cursor-pointer group">
+              <div>
+                <div class="text-xs font-medium text-stone-800 dark:text-slate-200 group-hover:text-stone-950 dark:group-hover:text-white">แสดงวงกลมล้อมรอบ (Circumcircle)</div>
+                <div class="text-[11px] text-stone-500 dark:text-slate-400">ขอบเขตทางเรขาคณิตที่ยืนยันว่าพื้นที่จำกัด</div>
+              </div>
+              <input id="circleToggle" type="checkbox" checked class="w-4 h-4 rounded border-paper-300 dark:border-obsidian-700 accent-prussian-700 cursor-pointer shrink-0">
+            </label>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: STEP-BY-STEP PROOF & LIVE SUBSTITUTION ==================== -->
+        <section id="panel-proof" class="inspector-panel hidden space-y-4">
+          <!-- Populated dynamically with structured academic derivations & live numeric substitution -->
+          <div id="proofContent"></div>
+        </section>
+
+        <!-- ==================== TAB 3: APPEARANCE & EXPORT ==================== -->
+        <section id="panel-style" class="inspector-panel hidden space-y-5">
+
+          <!-- Curated Scientific Ink Palettes -->
+          <div>
+            <h2 class="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-slate-400 mb-2.5">ชุดสีงานเขียนแบบ (Ink Palette)</h2>
+            <div id="paletteGrid" class="grid grid-cols-2 gap-2">
+              <button type="button" data-palette="editorial" class="palette-card p-2.5 rounded-lg border text-left transition cursor-pointer">
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#1E3A8A]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#C2410C]"></span>
+                </div>
+                <div class="text-xs font-semibold">หมึกน้ำเงิน-ชาด</div>
+                <div class="text-[10px] text-stone-500 dark:text-slate-400">Editorial Classic</div>
+              </button>
+
+              <button type="button" data-palette="graphite" class="palette-card p-2.5 rounded-lg border text-left transition cursor-pointer">
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#1C1917] dark:bg-[#E2E8F0]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#B45309]"></span>
+                </div>
+                <div class="text-xs font-semibold">แกรไฟต์-ทองแดง</div>
+                <div class="text-[10px] text-stone-500 dark:text-slate-400">Architectural Ink</div>
+              </button>
+
+              <button type="button" data-palette="botanical" class="palette-card p-2.5 rounded-lg border text-left transition cursor-pointer">
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#14532D] dark:bg-[#4ADE80]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#CA8A04]"></span>
+                </div>
+                <div class="text-xs font-semibold">พฤกษศาสตร์</div>
+                <div class="text-[10px] text-stone-500 dark:text-slate-400">Natural Study</div>
+              </button>
+
+              <button type="button" data-palette="blueprint" class="palette-card p-2.5 rounded-lg border text-left transition cursor-pointer">
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#0F766E] dark:bg-[#38BDF8]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#E11D48]"></span>
+                </div>
+                <div class="text-xs font-semibold">พิมพ์เขียวเทคนิค</div>
+                <div class="text-[10px] text-stone-500 dark:text-slate-400">Technical Cyan</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stroke Weight & Fill Controls -->
+          <div class="space-y-3.5 pt-3 border-t border-paper-200 dark:border-obsidian-700">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="strokeSlider" class="text-stone-700 dark:text-slate-300">ความหนาเส้นปากกา</label>
+                <span id="strokeValLabel" class="font-mono text-stone-900 dark:text-slate-100 tabular-nums">1.6 px</span>
+              </div>
+              <input id="strokeSlider" type="range" min="0.8" max="3.2" value="1.6" step="0.2" class="w-full appearance-none h-[2px] bg-paper-300 dark:bg-obsidian-700 rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-stone-900 dark:[&::-webkit-slider-thumb]:bg-slate-100">
+            </div>
+
+            <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
+              <span class="text-xs text-stone-700 dark:text-slate-300">ระบายสีพื้นผิวภายในรูปทรง</span>
+              <input id="fillToggle" type="checkbox" checked class="w-4 h-4 rounded accent-stone-900 dark:accent-slate-100 cursor-pointer">
+            </label>
+          </div>
+
+          <!-- Export Section for Reports / Slides -->
+          <div class="pt-4 border-t border-paper-200 dark:border-obsidian-700 space-y-2.5">
+            <h2 class="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-slate-400">ส่งออกภาพประกอบโครงงาน</h2>
+            <p class="text-xs text-stone-500 dark:text-slate-400 leading-relaxed">
+              บันทึกภาพจากมุมมองปัจจุบันด้วยความละเอียดสูง เพื่อนำไปแทรกในเอกสารรายงานหรือสไลด์นำเสนอได้ทันที
+            </p>
+            <div class="grid grid-cols-1 gap-2">
+              <button id="exportCurrentBtn" type="button" class="w-full py-2 px-3 rounded-lg bg-stone-900 hover:bg-stone-700 dark:bg-slate-100 dark:hover:bg-slate-300 text-paper-50 dark:text-obsidian-950 text-xs font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/></svg>
+                <span>บันทึกภาพ PNG (ตามหน้าจอปัจจุบัน)</span>
+              </button>
+              <button id="exportCleanBtn" type="button" class="w-full py-2 px-3 rounded-lg border border-paper-300 dark:border-obsidian-700 hover:bg-paper-200/60 dark:hover:bg-obsidian-800 text-stone-800 dark:text-slate-200 text-xs font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 13l2.5-3 2 2.5L14 9.5"/></svg>
+                <span>บันทึกแบบพื้นหลังขาวสะอาด (ไม่มีกริด)</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- Minimal Studio Status Toast (Replaces browser alert) -->
+  <div id="studioToast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-stone-900 dark:bg-slate-100 text-paper-50 dark:text-obsidian-950 text-xs font-medium shadow-lg opacity-0 translate-y-1 pointer-events-none transition-all duration-200"></div>
+
+  <!-- ==================== STUDIO ENGINE SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. CURATED SCIENTIFIC INK PALETTES (Light Paper vs. Obsidian Dark)
+      // =====================================================================
+      const INK_PALETTES = {
+        editorial: {
+          light: {
+            bg: '#F4F2EC',
+            gridMajor: 'rgba(28, 25, 23, 0.085)',
+            gridMinor: 'rgba(28, 25, 23, 0.035)',
+            stroke: '#1E3A8A',
+            fill: 'rgba(30, 58, 138, 0.08)',
+            highlight: '#C2410C',
+            highlightFill: 'rgba(194, 65, 12, 0.14)',
+            guide: 'rgba(28, 25, 23, 0.35)',
+            leaf: '#15803D'
+          },
+          dark: {
+            bg: '#0B0D11',
+            gridMajor: 'rgba(226, 232, 240, 0.08)',
+            gridMinor: 'rgba(226, 232, 240, 0.03)',
+            stroke: '#7DD3FC',
+            fill: 'rgba(125, 211, 252, 0.09)',
+            highlight: '#F07444',
+            highlightFill: 'rgba(240, 116, 68, 0.18)',
+            guide: 'rgba(226, 232, 240, 0.30)',
+            leaf: '#4ADE80'
+          }
+        },
+        graphite: {
+          light: {
+            bg: '#F4F2EC',
+            gridMajor: 'rgba(28, 25, 23, 0.085)',
+            gridMinor: 'rgba(28, 25, 23, 0.035)',
+            stroke: '#1C1917',
+            fill: 'rgba(28, 25, 23, 0.07)',
+            highlight: '#B45309',
+            highlightFill: 'rgba(180, 83, 9, 0.15)',
+            guide: 'rgba(120, 113, 108, 0.45)',
+            leaf: '#78716C'
+          },
+          dark: {
+            bg: '#0B0D11',
+            gridMajor: 'rgba(226, 232, 240, 0.08)',
+            gridMinor: 'rgba(226, 232, 240, 0.03)',
+            stroke: '#E2E8F0',
+            fill: 'rgba(226, 232, 240, 0.08)',
+            highlight: '#F59E0B',
+            highlightFill: 'rgba(245, 158, 11, 0.18)',
+            guide: 'rgba(148, 163, 184, 0.35)',
+            leaf: '#CBD5E1'
+          }
+        },
+        botanical: {
+          light: {
+            bg: '#F4F2EC',
+            gridMajor: 'rgba(20, 83, 45, 0.08)',
+            gridMinor: 'rgba(20, 83, 45, 0.03)',
+            stroke: '#14532D',
+            fill: 'rgba(20, 83, 45, 0.09)',
+            highlight: '#B45309',
+            highlightFill: 'rgba(202, 138, 4, 0.16)',
+            guide: 'rgba(20, 83, 45, 0.35)',
+            leaf: '#15803D'
+          },
+          dark: {
+            bg: '#0B0D11',
+            gridMajor: 'rgba(74, 222, 128, 0.08)',
+            gridMinor: 'rgba(74, 222, 128, 0.03)',
+            stroke: '#4ADE80',
+            fill: 'rgba(74, 222, 128, 0.09)',
+            highlight: '#FBBF24',
+            highlightFill: 'rgba(251, 191, 36, 0.18)',
+            guide: 'rgba(134, 239, 172, 0.32)',
+            leaf: '#86EFAC'
+          }
+        },
+        blueprint: {
+          light: {
+            bg: '#F4F2EC',
+            gridMajor: 'rgba(15, 118, 110, 0.09)',
+            gridMinor: 'rgba(15, 118, 110, 0.035)',
+            stroke: '#0F766E',
+            fill: 'rgba(15, 118, 110, 0.09)',
+            highlight: '#BE123C',
+            highlightFill: 'rgba(190, 18, 60, 0.14)',
+            guide: 'rgba(15, 118, 110, 0.38)',
+            leaf: '#0D9488'
+          },
+          dark: {
+            bg: '#0B0D11',
+            gridMajor: 'rgba(56, 189, 248, 0.09)',
+            gridMinor: 'rgba(56, 189, 248, 0.035)',
+            stroke: '#38BDF8',
+            fill: 'rgba(56, 189, 248, 0.10)',
+            highlight: '#FB7185',
+            highlightFill: 'rgba(251, 113, 133, 0.18)',
+            guide: 'rgba(125, 211, 252, 0.35)',
+            leaf: '#2DD4BF'
+          }
+        }
+      };
+
+      // Fractal metadata & iteration limits (balanced for instant 60fps interaction)
+      const FRACTAL_META = {
+        koch: {
+          code: 'KOCH-SF',
+          codeCurve: 'KOCH-CV',
+          title: 'เกล็ดหิมะคอคห์',
+          titleCurve: 'เส้นโค้งคอคห์',
+          subtitle: 'Koch Snowflake • Helge von Koch, 1904',
+          subtitleCurve: 'Koch Curve • Helge von Koch, 1904',
+          summary: 'เริ่มจากสามเหลี่ยมด้านเท่า แล้วแบ่งแต่ละด้านเป็น 3 ส่วนเท่ากัน แทนที่ช่วงกลางด้วยยอดสามเหลี่ยมด้านเท่าซ้ำไปเรื่อยๆ อย่างไม่สิ้นสุด',
+          summaryCurve: 'เริ่มจากส่วนของเส้นตรงยาว 1 หน่วย แบ่งเป็น 3 ส่วนเท่ากัน แล้วสร้างยอดสามเหลี่ยมด้านเท่าแทนที่ช่วงกลางซ้ำไปเรื่อยๆ',
+          minIter: 0,
+          maxIter: 6,
+          defaultIter: 2
+        },
+        sierpinski: {
+          code: 'SIERP-T',
+          title: 'สามเหลี่ยมเซียร์พินสกี',
+          subtitle: 'Sierpinski Gasket • Wacław Sierpiński, 1915',
+          summary: 'แบ่งสามเหลี่ยมด้านเท่าออกเป็นสามเหลี่ยมย่อยเท่ากัน 4 รูป แล้วเจาะสามเหลี่ยมตรงกลางออกซ้ำในทุกสามเหลี่ยมที่เหลืออยู่',
+          minIter: 0,
+          maxIter: 7,
+          defaultIter: 3
+        },
+        tree: {
+          code: 'PYTH-TR',
+          title: 'ต้นไม้แฟร็กทัล',
+          subtitle: 'Symmetric Binary Tree • Branching Recursion',
+          summary: 'แบบจำลองการแตกแขนงทางคณิตศาสตร์ที่กิ่งย่อยแต่ละคู่หดสั้นลงด้วยอัตราส่วน r และกางออกเป็นมุม ±θ สมมาตรกันทุกระดับ',
+          minIter: 0,
+          maxIter: 11,
+          defaultIter: 7
+        },
+        dragon: {
+          code: 'HEIGH-D',
+          title: 'เส้นโค้งมังกร',
+          subtitle: 'Heighway Dragon • NASA Physicists, 1967',
+          summary: 'เกิดจากการพับแถบกระดาษครึ่งหนึ่งซ้ำไปทางเดิมแล้วกางออกให้รอยพับตั้งฉาก 90° ทุกจุด จนได้เส้น 1 มิติที่ขดแน่นเติมเต็มพื้นที่ 2 มิติ',
+          minIter: 0,
+          maxIter: 14,
+          defaultIter: 9
+        }
+      };
+
+      // =====================================================================
+      // 2. APPLICATION STATE & CAMERA ENGINE (WITH SMOOTH INTERPOLATION)
+      // =====================================================================
+      const state = {
+        type: 'koch',
+        kochMode: 'snowflake', // 'snowflake' | 'curve'
+        iter: 2,
+        darkMode: false,
+        palette: 'editorial',
+        showGrid: true,
+        highlightNew: true,
+        showCircle: true,
+        showFill: true,
+        strokeWidth: 1.6,
+        treeAngle: 28,
+        treeRatio: 0.68,
+        activePanel: 'analysis',
+        isPlaying: false,
+        playTimer: null,
+        // Current rendered camera transform
+        view: { x: 0, y: 0, scale: 1 },
+        // Target camera transform for smooth eased zooming/reset
+        targetView: { x: 0, y: 0, scale: 1 },
+        animatingCamera: false,
+        // Pointer tracking
+        isDragging: false,
+        lastPointer: { x: 0, y: 0 },
+        pinchDist: null
+      };
+
+      let geomCache = { key: '', data: null };
+
+      // =====================================================================
+      // 3. DOM REFERENCES
+      // =====================================================================
+      const htmlEl = document.documentElement;
+      const canvas = document.getElementById('fractalCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasViewport = document.getElementById('canvasViewport');
+
+      const iterSlider = document.getElementById('iterSlider');
+      const sliderReadout = document.getElementById('sliderReadout');
+      const hudFractalCode = document.getElementById('hudFractalCode');
+      const hudStepVal = document.getElementById('hudStepVal');
+      const hudZoomVal = document.getElementById('hudZoomVal');
+      const scaleBarLabel = document.getElementById('scaleBarLabel');
+      const scaleBarGraphic = document.getElementById('scaleBarGraphic');
+      const coordReadout = document.getElementById('coordReadout');
+
+      const playBtn = document.getElementById('playBtn');
+      const playIconSvg = document.getElementById('playIconSvg');
+      const pauseIconSvg = document.getElementById('pauseIconSvg');
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+
+      const kochVariantRow = document.getElementById('kochVariantRow');
+      const treeParamsBlock = document.getElementById('treeParamsBlock');
+      const boundingCircleRow = document.getElementById('boundingCircleRow');
+
+      const highlightToggle = document.getElementById('highlightToggle');
+      const circleToggle = document.getElementById('circleToggle');
+      const fillToggle = document.getElementById('fillToggle');
+      const strokeSlider = document.getElementById('strokeSlider');
+      const strokeValLabel = document.getElementById('strokeValLabel');
+      const angleSlider = document.getElementById('angleSlider');
+      const ratioSlider = document.getElementById('ratioSlider');
+      const angleValLabel = document.getElementById('angleValLabel');
+      const ratioValLabel = document.getElementById('ratioValLabel');
+
+      const toastEl = document.getElementById('studioToast');
+      let toastTimer = null;
+
+      function notify(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-1');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-1');
+        }, 2200);
+      }
+
+      // =====================================================================
+      // 4. FRACTAL GEOMETRY GENERATORS (Normalized Mathematical Space)
+      // =====================================================================
+
+      /**
+       * Koch Snowflake (closed equilateral polygon inscribed in unit circle R = 1)
+       * or Single Koch Curve (horizontal segment from -1 to +1).
+       */
+      function generateKoch(iter, mode) {
+        let pts;
+        const isClosed = mode === 'snowflake';
+
+        if (isClosed) {
+          const R = 1;
+          const angles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
+          pts = angles.map(a => ({ x: R * Math.cos(a), y: R * Math.sin(a) }));
+        } else {
+          pts = [
+            { x: -1.15, y: 0.35 },
+            { x: 1.15, y: 0.35 }
+          ];
+        }
+
+        const sin60 = Math.sqrt(3) / 2;
+        const cos60 = 0.5;
+
+        for (let step = 0; step < iter; step++) {
+          const segCount = isClosed ? pts.length : pts.length - 1;
+          const next = [];
+
+          for (let i = 0; i < segCount; i++) {
+            const p1 = pts[i];
+            const p2 = pts[(i + 1) % pts.length];
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+
+            const a = { x: p1.x + dx / 3, y: p1.y + dy / 3 };
+            const b = { x: p1.x + (2 * dx) / 3, y: p1.y + (2 * dy) / 3 };
+
+            const vx = b.x - a.x;
+            const vy = b.y - a.y;
+            // Rotate outward (counter-clockwise visually in canvas Y-down coordinates)
+            const peak = {
+              x: a.x + vx * cos60 + vy * sin60,
+              y: a.y - vx * sin60 + vy * cos60
+            };
+
+            next.push(p1, a, peak, b);
+          }
+          if (!isClosed) {
+            next.push(pts[pts.length - 1]);
+          }
+          pts = next;
+        }
+        return { pts, isClosed };
+      }
+
+      /**
+       * Sierpinski Triangle: remaining filled sub-triangles & last-removed center holes.
+       */
+      function generateSierpinski(iter) {
+        const side = 1.92;
+        const h = (Math.sqrt(3) / 2) * side;
+        const top = { x: 0, y: -h * 0.55 };
+        const left = { x: -side / 2, y: h * 0.45 };
+        const right = { x: side / 2, y: h * 0.45 };
+
+        let triangles = [[top, left, right]];
+        let removedLast = [];
+
+        for (let step = 0; step < iter; step++) {
+          const next = [];
+          const removed = [];
+          for (let i = 0; i < triangles.length; i++) {
+            const [p1, p2, p3] = triangles[i];
+            const m12 = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
+            const m23 = { x: (p2.x + p3.x) * 0.5, y: (p2.y + p3.y) * 0.5 };
+            const m31 = { x: (p3.x + p1.x) * 0.5, y: (p3.y + p1.y) * 0.5 };
+
+            next.push([p1, m12, m31], [m12, p2, m23], [m31, m23, p3]);
+            if (step === iter - 1) {
+              removed.push([m12, m23, m31]);
+            }
+          }
+          triangles = next;
+          removedLast = removed;
+        }
+        return { triangles, removedLast };
+      }
+
+      /**
+       * Symmetric Binary Fractal Tree segments with recursion depth.
+       */
+      function generateTree(iter, angleDeg, ratio) {
+        const segments = [];
+        const rad = (angleDeg * Math.PI) / 180;
+        const trunkLen = 0.54;
+
+        function recurse(x, y, len, angle, depth) {
+          const x2 = x + len * Math.cos(angle);
+          const y2 = y + len * Math.sin(angle);
+          segments.push({ x1: x, y1: y, x2, y2, depth });
+          if (depth < iter) {
+            recurse(x2, y2, len * ratio, angle - rad, depth + 1);
+            recurse(x2, y2, len * ratio, angle + rad, depth + 1);
+          }
+        }
+        recurse(0, 0.86, trunkLen, -Math.PI / 2, 0);
+        return segments;
+      }
+
+      /**
+       * Heighway Dragon Curve normalized cleanly to [-0.85, 0.85].
+       */
+      function generateDragon(iter) {
+        let pts = [
+          { x: -0.65, y: 0.1 },
+          { x: 0.65, y: 0.1 }
+        ];
+
+        for (let step = 0; step < iter; step++) {
+          const next = [pts[0]];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p1 = pts[i];
+            const p2 = pts[i + 1];
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const dir = i % 2 === 0 ? 1 : -1;
+            next.push({
+              x: p1.x + (dx - dir * dy) * 0.5,
+              y: p1.y + (dy + dir * dx) * 0.5
+            }, p2);
+          }
+          pts = next;
+        }
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+        const cx = (minX + maxX) * 0.5;
+        const cy = (minY + maxY) * 0.5;
+        const span = Math.max(maxX - minX, maxY - minY) || 1;
+        const norm = 1.66 / span;
+
+        return pts.map(p => ({ x: (p.x - cx) * norm, y: (p.y - cy) * norm }));
+      }
+
+      function getGeometry() {
+        const key = `${state.type}|${state.kochMode}|${state.iter}|${state.treeAngle}|${state.treeRatio}`;
+        if (geomCache.key === key && geomCache.data) return geomCache.data;
+
+        let data = null;
+        if (state.type === 'koch') data = generateKoch(state.iter, state.kochMode);
+        else if (state.type === 'sierpinski') data = generateSierpinski(state.iter);
+        else if (state.type === 'tree') data = generateTree(state.iter, state.treeAngle, state.treeRatio);
+        else if (state.type === 'dragon') data = generateDragon(state.iter);
+
+        geomCache = { key, data };
+        return data;
+      }
+
+      // =====================================================================
+      // 5. HIGH-DPI DRAFTING RENDERER + DYNAMIC CAD SCALE BAR
+      // =====================================================================
+      function getActiveColors(overrideWhiteBg = false) {
+        const mode = overrideWhiteBg ? 'light' : (state.darkMode ? 'dark' : 'light');
+        const c = INK_PALETTES[state.palette][mode];
+        if (overrideWhiteBg) {
+          return Object.assign({}, c, { bg: '#FFFFFF' });
+        }
+        return c;
+      }
+
+      function getBaseUnit(width, height) {
+        return Math.min(width, height) * 0.40;
+      }
+
+      function updateScaleBar(width, height) {
+        const pxPerUnit = getBaseUnit(width, height) * state.view.scale;
+        // Pick clean 1-2-5 mathematical scale increments so bar stays ~55–120px wide
+        const targetPx = 80;
+        const rawUnits = targetPx / pxPerUnit;
+        const exp = Math.floor(Math.log10(rawUnits));
+        const pow10 = Math.pow(10, exp);
+        const mantissa = rawUnits / pow10;
+
+        let niceMantissa = 1;
+        if (mantissa >= 5) niceMantissa = 5;
+        else if (mantissa >= 2) niceMantissa = 2;
+
+        const niceUnits = niceMantissa * pow10;
+        const barPx = Math.max(24, Math.min(150, niceUnits * pxPerUnit));
+
+        scaleBarGraphic.style.width = `${barPx.toFixed(0)}px`;
+        const digits = exp < 0 ? Math.min(4, -exp) : 0;
+        scaleBarLabel.textContent = `${niceUnits.toFixed(digits)} u`;
+      }
+
+      function drawMillimeterGrid(targetCtx, width, height, baseUnit, colors) {
+        const pxPerUnit = baseUnit * state.view.scale;
+        // Find clean major grid spacing in mathematical units
+        const rawMajor = 110 / pxPerUnit;
+        const exp = Math.floor(Math.log10(rawMajor));
+        const pow10 = Math.pow(10, exp);
+        const m = rawMajor / pow10;
+        const majorUnits = (m >= 5 ? 5 : m >= 2 ? 2 : 1) * pow10;
+        const majorPx = majorUnits * pxPerUnit;
+        const minorPx = majorPx / 5;
+
+        const cx = width * 0.5 + state.view.x;
+        const cy = height * 0.5 + state.view.y;
+
+        targetCtx.save();
+
+        // Minor subdivisions
+        if (minorPx >= 10) {
+          targetCtx.strokeStyle = colors.gridMinor;
+          targetCtx.lineWidth = 1;
+          targetCtx.beginPath();
+          const sx = ((cx % minorPx) + minorPx) % minorPx;
+          for (let x = sx; x < width; x += minorPx) {
+            targetCtx.moveTo(x, 0);
+            targetCtx.lineTo(x, height);
+          }
+          const sy = ((cy % minorPx) + minorPx) % minorPx;
+          for (let y = sy; y < height; y += minorPx) {
+            targetCtx.moveTo(0, y);
+            targetCtx.lineTo(width, y);
+          }
+          targetCtx.stroke();
+        }
+
+        // Major grid lines
+        targetCtx.strokeStyle = colors.gridMajor;
+        targetCtx.lineWidth = 1;
+        targetCtx.beginPath();
+        const mx = ((cx % majorPx) + majorPx) % majorPx;
+        for (let x = mx; x < width; x += majorPx) {
+          targetCtx.moveTo(x, 0);
+          targetCtx.lineTo(x, height);
+        }
+        const my = ((cy % majorPx) + majorPx) % majorPx;
+        for (let y = my; y < height; y += majorPx) {
+          targetCtx.moveTo(0, y);
+          targetCtx.lineTo(width, y);
+        }
+        targetCtx.stroke();
+
+        // Subtle origin crosshair
+        if (cx >= 0 && cx <= width && cy >= 0 && cy <= height) {
+          targetCtx.strokeStyle = colors.guide;
+          targetCtx.lineWidth = 1;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx - 6, cy);
+          targetCtx.lineTo(cx + 6, cy);
+          targetCtx.moveTo(cx, cy - 6);
+          targetCtx.lineTo(cx, cy + 6);
+          targetCtx.stroke();
+        }
+
+        targetCtx.restore();
+      }
+
+      /**
+       * Core fractal drawing routine reusable for both live viewport and PNG export.
+       */
+      function renderScene(targetCtx, width, height, options = {}) {
+        const cleanWhite = Boolean(options.cleanWhite);
+        const drawGrid = cleanWhite ? false : state.showGrid;
+        const colors = getActiveColors(cleanWhite);
+
+        // Background
+        targetCtx.fillStyle = colors.bg;
+        targetCtx.fillRect(0, 0, width, height);
+
+        const baseUnit = getBaseUnit(width, height);
+        if (drawGrid) {
+          drawMillimeterGrid(targetCtx, width, height, baseUnit, colors);
+        }
+
+        targetCtx.save();
+        targetCtx.translate(width * 0.5 + state.view.x, height * 0.5 + state.view.y);
+        const worldScale = baseUnit * state.view.scale;
+        targetCtx.scale(worldScale, worldScale);
+
+        const px = (v) => v / worldScale;
+        const lw = state.strokeWidth;
+        const geom = getGeometry();
+
+        // --- 1. KOCH SNOWFLAKE / CURVE ---
+        if (state.type === 'koch') {
+          const { pts, isClosed } = geom;
+
+          // Reference Circumcircle (for closed snowflake)
+          if (isClosed && state.showCircle) {
+            targetCtx.save();
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, 1, 0, Math.PI * 2);
+            targetCtx.setLineDash([px(5), px(5)]);
+            targetCtx.strokeStyle = colors.guide;
+            targetCtx.lineWidth = px(1.1);
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+
+          // Main fill (closed snowflake only)
+          if (isClosed && state.showFill) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) targetCtx.lineTo(pts[i].x, pts[i].y);
+            targetCtx.closePath();
+            targetCtx.fillStyle = colors.fill;
+            targetCtx.fill();
+          }
+
+          if (state.highlightNew && state.iter > 0) {
+            const limit = isClosed ? pts.length : pts.length - 1;
+
+            // Subtle highlight tint on newly spawned triangles
+            if (state.showFill) {
+              targetCtx.beginPath();
+              for (let i = 0; i < limit; i += 4) {
+                const a = pts[i + 1];
+                const peak = pts[i + 2];
+                const b = pts[i + 3];
+                targetCtx.moveTo(a.x, a.y);
+                targetCtx.lineTo(peak.x, peak.y);
+                targetCtx.lineTo(b.x, b.y);
+                targetCtx.closePath();
+              }
+              targetCtx.fillStyle = colors.highlightFill;
+              targetCtx.fill();
+            }
+
+            // Base remaining edges
+            targetCtx.beginPath();
+            for (let i = 0; i < limit; i += 4) {
+              const p0 = pts[i];
+              const p1 = pts[i + 1];
+              const p3 = pts[i + 3];
+              const p4 = isClosed ? pts[(i + 4) % pts.length] : pts[i + 4];
+              targetCtx.moveTo(p0.x, p0.y);
+              targetCtx.lineTo(p1.x, p1.y);
+              targetCtx.moveTo(p3.x, p3.y);
+              targetCtx.lineTo(p4.x, p4.y);
+            }
+            targetCtx.strokeStyle = colors.stroke;
+            targetCtx.lineWidth = px(lw);
+            targetCtx.lineCap = 'round';
+            targetCtx.stroke();
+
+            // Newly inserted peak edges
+            targetCtx.beginPath();
+            for (let i = 0; i < limit; i += 4) {
+              const a = pts[i + 1];
+              const peak = pts[i + 2];
+              const b = pts[i + 3];
+              targetCtx.moveTo(a.x, a.y);
+              targetCtx.lineTo(peak.x, peak.y);
+              targetCtx.lineTo(b.x, b.y);
+            }
+            targetCtx.strokeStyle = colors.highlight;
+            targetCtx.lineWidth = px(lw * 1.12);
+            targetCtx.lineJoin = 'round';
+            targetCtx.stroke();
+          } else {
+            targetCtx.beginPath();
+            targetCtx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) targetCtx.lineTo(pts[i].x, pts[i].y);
+            if (isClosed) targetCtx.closePath();
+            targetCtx.strokeStyle = colors.stroke;
+            targetCtx.lineWidth = px(lw);
+            targetCtx.lineJoin = 'round';
+            targetCtx.stroke();
+          }
+        }
+
+        // --- 2. SIERPINSKI TRIANGLE ---
+        else if (state.type === 'sierpinski') {
+          const { triangles, removedLast } = geom;
+
+          targetCtx.beginPath();
+          for (let i = 0; i < triangles.length; i++) {
+            const [p1, p2, p3] = triangles[i];
+            targetCtx.moveTo(p1.x, p1.y);
+            targetCtx.lineTo(p2.x, p2.y);
+            targetCtx.lineTo(p3.x, p3.y);
+            targetCtx.closePath();
+          }
+          if (state.showFill) {
+            targetCtx.fillStyle = colors.stroke;
+            targetCtx.globalAlpha = cleanWhite ? 0.90 : 0.82;
+            targetCtx.fill();
+            targetCtx.globalAlpha = 1;
+          } else {
+            targetCtx.strokeStyle = colors.stroke;
+            targetCtx.lineWidth = px(lw * 0.85);
+            targetCtx.stroke();
+          }
+
+          if (state.highlightNew && state.iter > 0 && removedLast.length > 0) {
+            targetCtx.beginPath();
+            for (let i = 0; i < removedLast.length; i++) {
+              const [p1, p2, p3] = removedLast[i];
+              targetCtx.moveTo(p1.x, p1.y);
+              targetCtx.lineTo(p2.x, p2.y);
+              targetCtx.lineTo(p3.x, p3.y);
+              targetCtx.closePath();
+            }
+            targetCtx.fillStyle = colors.highlightFill;
+            targetCtx.fill();
+            targetCtx.strokeStyle = colors.highlight;
+            targetCtx.lineWidth = px(lw * 0.85);
+            targetCtx.stroke();
+          }
+        }
+
+        // --- 3. FRACTAL TREE ---
+        else if (state.type === 'tree') {
+          const segments = geom;
+          targetCtx.lineCap = 'round';
+
+          for (let i = 0; i < segments.length; i++) {
+            const s = segments[i];
+            const isNewest = state.highlightNew && state.iter > 0 && s.depth === state.iter;
+            const depthRatio = state.iter > 0 ? s.depth / state.iter : 0;
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(s.x1, s.y1);
+            targetCtx.lineTo(s.x2, s.y2);
+
+            if (isNewest) targetCtx.strokeStyle = colors.highlight;
+            else if (depthRatio > 0.65) targetCtx.strokeStyle = colors.leaf;
+            else targetCtx.strokeStyle = colors.stroke;
+
+            const w = Math.max(0.8, (1 - depthRatio * 0.76) * (lw * 3.0));
+            targetCtx.lineWidth = px(w);
+            targetCtx.stroke();
+          }
+        }
+
+        // --- 4. HEIGHWAY DRAGON CURVE ---
+        else if (state.type === 'dragon') {
+          const pts = geom;
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+
+          if (state.highlightNew && state.iter > 0) {
+            const mid = Math.floor(pts.length / 2);
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i <= mid; i++) targetCtx.lineTo(pts[i].x, pts[i].y);
+            targetCtx.strokeStyle = colors.stroke;
+            targetCtx.lineWidth = px(lw);
+            targetCtx.stroke();
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(pts[mid].x, pts[mid].y);
+            for (let i = mid + 1; i < pts.length; i++) targetCtx.lineTo(pts[i].x, pts[i].y);
+            targetCtx.strokeStyle = colors.highlight;
+            targetCtx.lineWidth = px(lw);
+            targetCtx.stroke();
+          } else {
+            targetCtx.beginPath();
+            targetCtx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) targetCtx.lineTo(pts[i].x, pts[i].y);
+            targetCtx.strokeStyle = colors.stroke;
+            targetCtx.lineWidth = px(lw);
+            targetCtx.stroke();
+          }
+        }
+
+        targetCtx.restore();
+      }
+
+      function renderCanvas() {
+        try {
+          const rect = canvasViewport.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+
+          renderScene(ctx, rect.width, rect.height, { cleanWhite: false });
+          hudZoomVal.textContent = `${state.view.scale.toFixed(2)}×`;
+          updateScaleBar(rect.width, rect.height);
+        } catch (err) {
+          console.error('Canvas render error:', err);
+        }
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const rect = canvasViewport.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderCanvas();
+      }
+
+      // Smooth camera easing loop for button zooms & reset
+      function stepCameraAnimation() {
+        const lerp = 0.22;
+        state.view.x += (state.targetView.x - state.view.x) * lerp;
+        state.view.y += (state.targetView.y - state.view.y) * lerp;
+        state.view.scale += (state.targetView.scale - state.view.scale) * lerp;
+
+        renderCanvas();
+
+        const dx = Math.abs(state.targetView.x - state.view.x);
+        const dy = Math.abs(state.targetView.y - state.view.y);
+        const ds = Math.abs(state.targetView.scale - state.view.scale);
+
+        if (dx > 0.25 || dy > 0.25 || ds > 0.002) {
+          requestAnimationFrame(stepCameraAnimation);
+        } else {
+          state.view.x = state.targetView.x;
+          state.view.y = state.targetView.y;
+          state.view.scale = state.targetView.scale;
+          state.animatingCamera = false;
+          renderCanvas();
+        }
+      }
+
+      function animateCameraTo(x, y, scale) {
+        state.targetView = { x, y, scale };
+        if (!state.animatingCamera) {
+          state.animatingCamera = true;
+          requestAnimationFrame(stepCameraAnimation);
+        }
+      }
+
+      // =====================================================================
+      // 6. HIGH-RES PNG EXPORT UTILITY
+      // =====================================================================
+      function exportImage(cleanWhite) {
+        try {
+          const rect = canvasViewport.getBoundingClientRect();
+          const scaleFactor = 2; // Crisp 2x export for academic papers
+          const off = document.createElement('canvas');
+          off.width = Math.round(rect.width * scaleFactor);
+          off.height = Math.round(rect.height * scaleFactor);
+          const octx = off.getContext('2d');
+          octx.scale(scaleFactor, scaleFactor);
+
+          renderScene(octx, rect.width, rect.height, { cleanWhite });
+
+          const link = document.createElement('a');
+          const modeSuffix = state.type === 'koch' ? `_${state.kochMode}` : '';
+          link.download = `fractal_${state.type}${modeSuffix}_n${state.iter}.png`;
+          link.href = off.toDataURL('image/png');
+          link.click();
+          notify(cleanWhite ? 'บันทึกภาพพื้นหลังขาวเรียบร้อย' : 'บันทึกภาพ PNG ความละเอียดสูงเรียบร้อย');
+        } catch (err) {
+          console.error('Export failed:', err);
+          notify('ไม่สามารถบันทึกภาพได้ในขณะนี้');
+        }
+      }
+
+      // =====================================================================
+      // 7. MATHEMATICAL COMPUTATIONS, CONVERGENCE PLOT & LIVE PROOF DERIVATION
+      // =====================================================================
+      const fmtInt = (v) => Math.round(v).toLocaleString('en-US');
+      const fmtNum = (v, d = 4) => {
+        if (!Number.isFinite(v)) return '∞';
+        if (Math.abs(v) >= 10000) return v.toFixed(1);
+        return v.toFixed(d);
+      };
+
+      function updateInspector() {
+        const n = state.iter;
+        const meta = FRACTAL_META[state.type];
+        const isCurve = state.type === 'koch' && state.kochMode === 'curve';
+
+        // Header & HUD
+        hudFractalCode.textContent = isCurve ? meta.codeCurve : meta.code;
+        hudStepVal.textContent = `= ${n}`;
+        sliderReadout.textContent = `${n} / ${meta.maxIter}`;
+        document.getElementById('tableStepTag').textContent = `n = ${n}`;
+        document.getElementById('inspectorTitle').textContent = isCurve ? meta.titleCurve : meta.title;
+        document.getElementById('inspectorSubtitle').textContent = isCurve ? meta.subtitleCurve : meta.subtitle;
+        document.getElementById('fractalSummary').textContent = isCurve ? meta.summaryCurve : meta.summary;
+        document.getElementById('chartCaption').textContent = `n = 0 ถึง ${meta.maxIter}`;
+
+        const m1L = document.getElementById('m1Label');
+        const m1F = document.getElementById('m1Formula');
+        const m1V = document.getElementById('m1Val');
+
+        const m2L = document.getElementById('m2Label');
+        const m2F = document.getElementById('m2Formula');
+        const m2V = document.getElementById('m2Val');
+        const m2Lim = document.getElementById('m2Limit');
+
+        const m3L = document.getElementById('m3Label');
+        const m3F = document.getElementById('m3Formula');
+        const m3V = document.getElementById('m3Val');
+        const m3Lim = document.getElementById('m3Limit');
+
+        const m4L = document.getElementById('m4Label');
+        const m4F = document.getElementById('m4Formula');
+        const m4V = document.getElementById('m4Val');
+
+        const dimBadge = document.getElementById('inspectorDimBadge');
+        const proofEl = document.getElementById('proofContent');
+
+        // Compute exact metrics & build live proof walkthrough
+        if (state.type === 'koch') {
+          const dim = Math.log(4) / Math.log(3);
+          dimBadge.textContent = `D ≈ ${dim.toFixed(3)}`;
+
+          if (isCurve) {
+            const segs = Math.pow(4, n);
+            const len = Math.pow(4 / 3, n);
+            const segLen = Math.pow(1 / 3, n);
+
+            m1L.textContent = 'จำนวนส่วนของเส้นตรง';
+            m1F.textContent = 'N(n) = 4ⁿ';
+            m1V.textContent = fmtInt(segs);
+
+            m2L.textContent = 'ความยาวเส้นโค้งรวม (L₀ = 1)';
+            m2F.textContent = 'L(n) = (4/3)ⁿ';
+            m2V.textContent = fmtNum(len, 4);
+            m2Lim.textContent = 'lim → ∞ (ลู่ออก)';
+
+            m3L.textContent = 'ความยาวแต่ละส่วนย่อย';
+            m3F.textContent = 's(n) = (1/3)ⁿ';
+            m3V.textContent = fmtNum(segLen, 5);
+            m3Lim.textContent = 'lim → 0';
+
+            m4L.textContent = 'มิติความคล้าย (Dimension)';
+            m4F.textContent = 'D = ln(4) / ln(3)';
+            m4V.textContent = fmtNum(dim, 4);
+
+            proofEl.innerHTML = buildProofBlock([
+              {
+                tag: 'ทฤษฎีบท 1 • ความยาวเส้นโค้ง',
+                title: 'พิสูจน์ว่าความยาวเส้นโค้งลู่ออกสู่อนันต์',
+                steps: [
+                  'ในแต่ละขั้น เส้นตรง 1 เส้นถูกแทนด้วยเส้นย่อย 4 เส้น ที่แต่ละเส้นยาว 1/3 ของเดิม',
+                  'ความยาวรวมจึงเพิ่มขึ้นเป็น <span class="font-mono font-medium">4/3</span> เท่าในทุกรอบ เกิดเป็นลำดับเรขาคณิต <span class="font-mono font-medium">Lₙ = (4/3)ⁿ</span>',
+                  'เนื่องจากอัตราส่วนร่วม <span class="font-mono font-medium">r = 4/3 &gt; 1</span> จึงได้ <span class="font-mono font-medium">lim(n→∞) (4/3)ⁿ = ∞</span>'
+                ],
+                live: `แทนค่าที่ n = ${n}:  L(${n}) = (4/3)^${n} ≈ ${fmtNum(len, 4)} หน่วย`
+              },
+              {
+                tag: 'ทฤษฎีบท 2 • มิติแฟร็กทัล',
+                title: 'เหตุใดเส้นโค้งคอคห์จึงมีมิติ ≈ 1.2619',
+                steps: [
+                  'เมื่อย่อส่วนด้วยอัตราส่วน <span class="font-mono font-medium">s = 1/3</span> เราต้องใช้สำเนาที่เหมือนตัวเองทั้งหมด <span class="font-mono font-medium">N = 4</span> ชิ้น',
+                  'จากความสัมพันธ์ความคล้ายตัวเอง <span class="font-mono font-medium">N = (1/s)^D</span> จะได้ <span class="font-mono font-medium">4 = 3^D</span>',
+                  'ใส่ลอการิทึมทั้งสองข้าง: <span class="font-mono font-medium">D = ln(4) / ln(3) ≈ 1.2619</span>'
+                ],
+                live: `1 < 1.2619 < 2  (ขรุขระกว่าเส้น 1D แต่ยังไม่เต็มแผ่น 2D)`
+              }
+            ]);
+          } else {
+            const sides = 3 * Math.pow(4, n);
+            const perim = 3 * Math.pow(4 / 3, n);
+            const areaRatio = 1 + (3 / 5) * (1 - Math.pow(4 / 9, n));
+
+            m1L.textContent = 'จำนวนด้านย่อยทั้งหมด';
+            m1F.textContent = 'N(n) = 3 · 4ⁿ';
+            m1V.textContent = fmtInt(sides);
+
+            m2L.textContent = 'เส้นรอบรูป (เมื่อ s₀ = 1)';
+            m2F.textContent = 'P(n) = 3 · (4/3)ⁿ';
+            m2V.textContent = fmtNum(perim, 4);
+            m2Lim.textContent = 'lim → ∞ (ลู่ออก)';
+
+            m3L.textContent = 'พื้นที่รวม (เทียบ A₀ = 1)';
+            m3F.textContent = 'A(n) = 1 + ⅗(1 − (4/9)ⁿ)';
+            m3V.textContent = `${fmtNum(areaRatio, 4)} A₀`;
+            m3Lim.textContent = 'lim → 8/5 = 1.6 A₀';
+
+            m4L.textContent = 'มิติเฮาส์ดอร์ฟฟ์ (D)';
+            m4F.textContent = 'D = ln(4) / ln(3)';
+            m4V.textContent = fmtNum(dim, 4);
+
+            const addedTerm = n === 0 ? 0 : (1 / 3) * Math.pow(4 / 9, n - 1);
+            proofEl.innerHTML = buildProofBlock([
+              {
+                tag: 'พิสูจน์ส่วนที่ 1 • เส้นรอบรูป',
+                title: 'เส้นรอบรูปเพิ่มขึ้นไม่จำกัด (Pₙ → ∞)',
+                steps: [
+                  'เริ่มจากสามเหลี่ยมด้านเท่ายาวด้านละ 1 หน่วย มีเส้นรอบรูปตั้งต้น <span class="font-mono font-medium">P₀ = 3</span>',
+                  'ทุกรอบที่ทำซ้ำ ความยาวเส้นรอบรูปคูณด้วย <span class="font-mono font-medium">4/3</span> จึงได้พจน์ทั่วไป <span class="font-mono font-medium">Pₙ = 3·(4/3)ⁿ</span>',
+                  'เพราะ <span class="font-mono font-medium">4/3 &gt; 1</span> เมื่อ <span class="font-mono font-medium">n → ∞</span> เส้นรอบรูปจึงลู่ออกสู่อนันต์'
+                ],
+                live: `ที่ n = ${n}:  P(${n}) = 3 × (4/3)^${n} ≈ ${fmtNum(perim, 4)} หน่วย`
+              },
+              {
+                tag: 'พิสูจน์ส่วนที่ 2 • พื้นที่จำกัด',
+                title: 'ผลบวกอนุกรมเรขาคณิตของพื้นที่ลู่เข้าสู่ 8/5 A₀',
+                steps: [
+                  'ขั้นที่ 1 เติมสามเหลี่ยม 3 รูป พื้นที่รูปละ <span class="font-mono font-medium">(1/9)A₀</span> รวมพื้นที่ที่เพิ่มคือ <span class="font-mono font-medium">a₁ = (1/3)A₀</span>',
+                  'ในขั้นถัดๆ ไป จำนวนสามเหลี่ยมเพิ่ม 4 เท่า แต่ขนาดพื้นที่หดเหลือ 1/9 จึงได้อัตราส่วนร่วม <span class="font-mono font-medium">r = 4/9</span>',
+                  'เนื่องจาก <span class="font-mono font-medium">|r| = 4/9 &lt; 1</span> อนุกรมลู่เข้าสู่ <span class="font-mono font-medium">A∞ = A₀ + (1/3)A₀ / (1 − 4/9) = (8/5)A₀ = 1.6 A₀</span>'
+                ],
+                live: n === 0
+                  ? `ที่ n = 0:  A(0) = 1.0000 A₀  (ยังไม่ได้เติมยอดสามเหลี่ยม)`
+                  : `ที่ n = ${n}:  พื้นที่เพิ่มรอบนี้ = ${fmtNum(addedTerm, 5)} A₀  |  รวม A(${n}) = ${fmtNum(areaRatio, 4)} A₀`
+              }
+            ]);
+          }
+        } else if (state.type === 'sierpinski') {
+          const count = Math.pow(3, n);
+          const perim = 3 * Math.pow(3 / 2, n);
+          const area = Math.pow(3 / 4, n);
+          const dim = Math.log(3) / Math.log(2);
+          dimBadge.textContent = `D ≈ ${dim.toFixed(3)}`;
+
+          m1L.textContent = 'จำนวนสามเหลี่ยมทึบ';
+          m1F.textContent = 'T(n) = 3ⁿ';
+          m1V.textContent = fmtInt(count);
+
+          m2L.textContent = 'ความยาวขอบรวม';
+          m2F.textContent = 'P(n) = 3 · (3/2)ⁿ';
+          m2V.textContent = fmtNum(perim, 4);
+          m2Lim.textContent = 'lim → ∞ (ลู่ออก)';
+
+          m3L.textContent = 'พื้นที่คงเหลือ (A₀ = 1)';
+          m3F.textContent = 'A(n) = (3/4)ⁿ';
+          m3V.textContent = `${fmtNum(area, 4)} A₀`;
+          m3Lim.textContent = 'lim → 0 (ลู่เข้า)';
+
+          m4L.textContent = 'มิติเฮาส์ดอร์ฟฟ์ (D)';
+          m4F.textContent = 'D = ln(3) / ln(2)';
+          m4V.textContent = fmtNum(dim, 4);
+
+          proofEl.innerHTML = buildProofBlock([
+            {
+              tag: 'พิสูจน์ส่วนที่ 1 • พื้นที่ลู่เข้าสู่ศูนย์',
+              title: 'การหดตัวแบบเรขาคณิตของพื้นที่',
+              steps: [
+                'ในแต่ละขั้น เราตัดสามเหลี่ยมตรงกลางออก 1 ใน 4 ส่วน ทำให้เหลือพื้นที่เพียง <span class="font-mono font-medium">3/4</span> ของรอบก่อน',
+                'พจน์ทั่วไปของพื้นที่คงเหลือคือ <span class="font-mono font-medium">Aₙ = (3/4)ⁿ A₀</span>',
+                'เพราะ <span class="font-mono font-medium">0 &lt; 3/4 &lt; 1</span> จึงได้ <span class="font-mono font-medium">lim(n→∞) Aₙ = 0</span> (พื้นที่หายไปหมดเมื่อทำเป็นอนันต์)'
+              ],
+              live: `ที่ n = ${n}:  A(${n}) = (3/4)^${n} ≈ ${fmtNum(area, 5)} A₀  (คงเหลือ ${(area * 100).toFixed(2)}%)`
+            },
+            {
+              tag: 'พิสูจน์ส่วนที่ 2 • ขอบเขตและมิติ',
+              title: 'พื้นที่เป็น 0 แต่ความยาวขอบเป็นอนันต์',
+              steps: [
+                'มีสามเหลี่ยมย่อย <span class="font-mono font-medium">3ⁿ</span> รูป แต่ละรูปมีเส้นรอบรูป <span class="font-mono font-medium">3·(1/2)ⁿ</span> รวมเป็น <span class="font-mono font-medium">Pₙ = 3·(3/2)ⁿ → ∞</span>',
+                'เมื่อย่อส่วนด้วยอัตราส่วน <span class="font-mono font-medium">1/2</span> จะได้สำเนาที่เหมือนกัน 3 ชิ้น ดังนั้น <span class="font-mono font-medium">D = ln(3)/ln(2) ≈ 1.5850</span>'
+              ],
+              live: `ที่ n = ${n}:  สามเหลี่ยม ${fmtInt(count)} รูป  |  ความยาวขอบ P(${n}) ≈ ${fmtNum(perim, 3)}`
+            }
+          ]);
+        } else if (state.type === 'tree') {
+          const r = state.treeRatio;
+          const totalBranches = Math.pow(2, n + 1) - 1;
+          const factor = 2 * r;
+          const totalLen = Math.abs(factor - 1) < 1e-6
+            ? n + 1
+            : (Math.pow(factor, n + 1) - 1) / (factor - 1);
+          const dim = Math.log(2) / Math.log(1 / r);
+          const converges = r < 0.5;
+          dimBadge.textContent = dim > 2 ? 'D > 2.0' : `D ≈ ${dim.toFixed(3)}`;
+
+          m1L.textContent = 'จำนวนกิ่งทั้งหมด';
+          m1F.textContent = 'B(n) = 2ⁿ⁺¹ − 1';
+          m1V.textContent = fmtInt(totalBranches);
+
+          m2L.textContent = 'ความยาวกิ่งรวม (L₀ = 1)';
+          m2F.textContent = 'Σ (2r)^k, k=0..n';
+          m2V.textContent = fmtNum(totalLen, 3);
+          m2Lim.textContent = converges ? `lim → ${fmtNum(1 / (1 - factor), 3)}` : 'lim → ∞ (r ≥ 0.5)';
+
+          m3L.textContent = 'ความยาวกิ่งระดับล่าสุด';
+          m3F.textContent = `l(n) = (${r.toFixed(2)})ⁿ`;
+          m3V.textContent = fmtNum(Math.pow(r, n), 4);
+          m3Lim.textContent = 'lim → 0';
+
+          m4L.textContent = 'มิติความคล้าย (ปลายกิ่ง)';
+          m4F.textContent = 'D = ln(2) / ln(1/r)';
+          m4V.textContent = dim > 2 ? '> 2.00 (ทับซ้อน)' : fmtNum(dim, 4);
+
+          proofEl.innerHTML = buildProofBlock([
+            {
+              tag: 'อนุกรมเรขาคณิต • ความยาวรวมของกิ่ง',
+              title: 'เกณฑ์การลู่เข้าที่ค่าวิกฤต r = 0.5',
+              steps: [
+                'ระดับที่ k มีกิ่งทั้งหมด <span class="font-mono font-medium">2^k</span> กิ่ง ยาวกิ่งละ <span class="font-mono font-medium">r^k</span> ดังนั้นผลรวมความยาวในระดับ k คือ <span class="font-mono font-medium">(2r)^k</span>',
+                'ความยาวกิ่งรวมถึงระดับ n คือ <span class="font-mono font-medium">Lₙ = 1 + 2r + (2r)² + ... + (2r)ⁿ</span>',
+                'อนุกรมนี้จะ<strong>ลู่เข้า</strong>ก็ต่อเมื่อ <span class="font-mono font-medium">2r &lt; 1</span> นั่นคือ <span class="font-mono font-medium">r &lt; 0.5</span> โดยมีผลบวกอนันต์เท่ากับ <span class="font-mono font-medium">1 / (1 − 2r)</span>'
+              ],
+              live: converges
+                ? `ขณะนี้ r = ${r.toFixed(2)} < 0.5 (ลู่เข้า):  L(${n}) ≈ ${fmtNum(totalLen, 3)} → ลิมิต ${fmtNum(1 / (1 - factor), 3)}`
+                : `ขณะนี้ r = ${r.toFixed(2)} ≥ 0.5 (ลู่ออก):  2r = ${factor.toFixed(2)} ≥ 1 → L(${n}) ≈ ${fmtNum(totalLen, 3)} → ∞`
+            },
+            {
+              tag: 'ขอบเขตความสูงของต้นไม้',
+              title: 'แม้กิ่งรวมยาวเป็นอนันต์ แต่ความสูงต้นไม้ยังคงจำกัด',
+              steps: [
+                'ตามเส้นทางตรงขึ้นด้านบน ความยาวกิ่งลดลงเป็น <span class="font-mono font-medium">1 + r + r² + ...</span> ซึ่งมีผลรวมไม่เกิน <span class="font-mono font-medium">1 / (1 − r)</span> เสมอสำหรับทุก <span class="font-mono font-medium">r &lt; 1</span>'
+              ],
+              live: `ขอบเขตความสูงสูงสุดที่ r = ${r.toFixed(2)} ไม่เกิน ${fmtNum(1 / (1 - r), 3)} เท่าของลำต้น`
+            }
+          ]);
+        } else if (state.type === 'dragon') {
+          const segs = Math.pow(2, n);
+          const totalLen = Math.pow(Math.SQRT2, n);
+          const segLen = Math.pow(1 / Math.SQRT2, n);
+          dimBadge.textContent = 'D = 2.000';
+
+          m1L.textContent = 'จำนวนส่วนของเส้น';
+          m1F.textContent = 'N(n) = 2ⁿ';
+          m1V.textContent = fmtInt(segs);
+
+          m2L.textContent = 'ความยาวเส้นรวม (L₀ = 1)';
+          m2F.textContent = 'L(n) = (√2)ⁿ';
+          m2V.textContent = fmtNum(totalLen, 3);
+          m2Lim.textContent = 'lim → ∞ (ลู่ออก)';
+
+          m3L.textContent = 'ความยาวแต่ละส่วน';
+          m3F.textContent = 's(n) = (1/√2)ⁿ';
+          m3V.textContent = fmtNum(segLen, 4);
+          m3Lim.textContent = 'lim → 0';
+
+          m4L.textContent = 'มิติเฮาส์ดอร์ฟฟ์ (D)';
+          m4F.textContent = 'D = ln(2) / ln(√2)';
+          m4V.textContent = '2.0000';
+
+          proofEl.innerHTML = buildProofBlock([
+            {
+              tag: 'ทฤษฎีบท • เส้นเติมเต็มพื้นที่',
+              title: 'ทำไมเส้นโค้ง 1 มิติจึงมีมิติเท่ากับ 2 พอดี',
+              steps: [
+                'ในแต่ละขั้น เส้น 1 ส่วนถูกแทนด้วยด้านประกอบมุมฉาก 2 ด้านของสามเหลี่ยมมุมฉากหน้าจั่ว ซึ่งยาวด้านละ <span class="font-mono font-medium">1/√2</span> เท่าของเดิม',
+                'ดังนั้นเส้นโค้งมังกรประกอบด้วยสำเนาที่เหมือนตัวเอง <span class="font-mono font-medium">N = 2</span> ชิ้น (สังเกต 2 สีบนภาพ) ที่ย่อขนาดด้วยอัตราส่วน <span class="font-mono font-medium">s = 1/√2</span>',
+                'คำนวณมิติความคล้ายได้ <span class="font-mono font-medium">D = ln(2) / ln(√2) = ln(2) / (½ ln 2) = 2</span> พอดี'
+              ],
+              live: `ที่ n = ${n}:  จำนวนส่วนเส้น = ${fmtInt(segs)}  |  ความยาวรวม = (√2)^${n} ≈ ${fmtNum(totalLen, 3)}`
+            }
+          ]);
+        }
+
+        renderConvergencePlot();
+      }
+
+      /**
+       * Format academic proof cards in clean editorial layout
+       */
+      function buildProofBlock(sections) {
+        return sections.map(sec => `
+          <article class="pb-4 border-b border-paper-200 dark:border-obsidian-700 last:border-b-0 space-y-2.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-vermilion-600 dark:text-vermilion-400 font-semibold">${sec.tag}</div>
+            <h3 class="text-[13px] font-semibold text-stone-900 dark:text-slate-100 leading-snug">${sec.title}</h3>
+            <ol class="space-y-1.5 text-xs text-stone-600 dark:text-slate-300 leading-relaxed list-decimal pl-4">
+              ${sec.steps.map(s => `<li>${s}</li>`).join('')}
+            </ol>
+            <div class="mt-2 px-3 py-2 rounded-md bg-paper-100 dark:bg-obsidian-950 border border-paper-200 dark:border-obsidian-700 font-mono text-[11px] text-stone-800 dark:text-slate-200 leading-relaxed">
+              ${sec.live}
+            </div>
+          </article>
+        `).join('');
+      }
+
+      /**
+       * Minimalist Tufte-inspired SVG Convergence Chart
+       */
+      function renderConvergencePlot() {
+        const container = document.getElementById('convergencePlot');
+        const meta = FRACTAL_META[state.type];
+        const maxN = meta.maxIter;
+        const curN = state.iter;
+        const isCurve = state.type === 'koch' && state.kochMode === 'curve';
+
+        const W = 310;
+        const H = 120;
+        const padL = 26;
+        const padR = 12;
+        const padT = 14;
+        const padB = 20;
+        const pW = W - padL - padR;
+        const pH = H - padT - padB;
+
+        const steps = Array.from({ length: maxN + 1 }, (_, i) => i);
+        let s1 = [], s2 = [], l1 = '', l2 = '', asymptote = null, asymLabel = '';
+
+        if (state.type === 'koch') {
+          if (isCurve) {
+            l1 = 'ความยาว L(n) → ∞';
+            l2 = 'ความยาวส่วนย่อย (1/3)ⁿ';
+            const r1 = steps.map(i => Math.pow(4 / 3, i));
+            s1 = r1.map(v => v / r1[r1.length - 1]);
+            s2 = steps.map(i => Math.pow(1 / 3, i));
+          } else {
+            l1 = 'เส้นรอบรูป P(n) → ∞';
+            l2 = 'พื้นที่ A(n) → 1.6 A₀';
+            const r1 = steps.map(i => 3 * Math.pow(4 / 3, i));
+            s1 = r1.map(v => v / r1[r1.length - 1]);
+            const r2 = steps.map(i => 1 + (3 / 5) * (1 - Math.pow(4 / 9, i)));
+            s2 = r2.map(v => v / 1.85);
+            asymptote = 1.6 / 1.85;
+            asymLabel = '1.6 A₀';
+          }
+        } else if (state.type === 'sierpinski') {
+          l1 = 'ความยาวขอบ P(n) → ∞';
+          l2 = 'พื้นที่คงเหลือ A(n) → 0';
+          const r1 = steps.map(i => 3 * Math.pow(3 / 2, i));
+          s1 = r1.map(v => v / r1[r1.length - 1]);
+          s2 = steps.map(i => Math.pow(3 / 4, i));
+        } else if (state.type === 'tree') {
+          const r = state.treeRatio;
+          const f = 2 * r;
+          l1 = 'ความยาวกิ่งรวม L(n)';
+          l2 = 'ความยาวกิ่งปลาย rⁿ';
+          const r1 = steps.map(i => Math.abs(f - 1) < 1e-6 ? i + 1 : (Math.pow(f, i + 1) - 1) / (f - 1));
+          const max1 = Math.max(...r1) || 1;
+          s1 = r1.map(v => v / max1);
+          s2 = steps.map(i => Math.pow(r, i));
+        } else if (state.type === 'dragon') {
+          l1 = 'ความยาวรวม (√2)ⁿ';
+          l2 = 'ความยาวส่วนย่อย (1/√2)ⁿ';
+          const r1 = steps.map(i => Math.pow(Math.SQRT2, i));
+          s1 = r1.map(v => v / r1[r1.length - 1]);
+          s2 = steps.map(i => Math.pow(1 / Math.SQRT2, i));
+        }
+
+        const xAt = (i) => padL + (maxN === 0 ? 0 : (i / maxN) * pW);
+        const yAt = (v) => padT + (1 - Math.max(0, Math.min(1, v))) * pH;
+        const toPath = (arr) => arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+
+        const curX = xAt(curN);
+        const c1 = state.darkMode ? '#F07444' : '#C2410C';
+        const c2 = state.darkMode ? '#60A5FA' : '#1E40AF';
+        const axisCol = state.darkMode ? '#272E3D' : '#D1CDC0';
+        const tickCol = state.darkMode ? '#64748B' : '#78716C';
+        const activeTickCol = state.darkMode ? '#F1F5F9' : '#1C1917';
+        const dotRing = state.darkMode ? '#0B0D11' : '#F4F2EC';
+
+        const stepInc = maxN > 10 ? 2 : 1;
+        let ticksSvg = '';
+        for (let i = 0; i <= maxN; i += stepInc) {
+          const isCur = i === curN;
+          ticksSvg += `<text x="${xAt(i)}" y="${H - 4}" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace" fill="${isCur ? activeTickCol : tickCol}" font-weight="${isCur ? '600' : '400'}">${i}</text>`;
+        }
+
+        const asymSvg = asymptote !== null
+          ? `<line x1="${padL}" y1="${yAt(asymptote)}" x2="${W - padR}" y2="${yAt(asymptote)}" stroke="${c2}" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+             <text x="${W - padR}" y="${yAt(asymptote) - 3}" text-anchor="end" font-size="8.5" font-family="IBM Plex Mono, monospace" fill="${c2}">${asymLabel}</text>`
+          : '';
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[10.5px] font-mono">
+            <span class="flex items-center gap-1.5 text-stone-700 dark:text-slate-300">
+              <span class="w-2.5 h-[2px] inline-block" style="background:${c1}"></span>${l1}
+            </span>
+            <span class="flex items-center gap-1.5 text-stone-700 dark:text-slate-300">
+              <span class="w-2.5 h-[2px] inline-block" style="background:${c2}"></span>${l2}
+            </span>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="กราฟแสดงพฤติกรรมลิมิต">
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + pH}" stroke="${axisCol}" stroke-width="1"/>
+            <line x1="${padL}" y1="${padT + pH}" x2="${W - padR}" y2="${padT + pH}" stroke="${axisCol}" stroke-width="1"/>
+            <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-size="8" font-family="IBM Plex Mono" fill="${tickCol}">max</text>
+            <text x="${padL - 5}" y="${padT + pH + 3}" text-anchor="end" font-size="8" font-family="IBM Plex Mono" fill="${tickCol}">0</text>
+            ${asymSvg}
+            <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + pH}" stroke="${tickCol}" stroke-width="1" stroke-dasharray="2 2" opacity="0.5"/>
+            <path d="${toPath(s1)}" fill="none" stroke="${c1}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="${toPath(s2)}" fill="none" stroke="${c2}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${curX}" cy="${yAt(s1[curN])}" r="3.5" fill="${c1}" stroke="${dotRing}" stroke-width="1.5"/>
+            <circle cx="${curX}" cy="${yAt(s2[curN])}" r="3.5" fill="${c2}" stroke="${dotRing}" stroke-width="1.5"/>
+            ${ticksSvg}
+          </svg>
+        `;
+      }
+
+      // =====================================================================
+      // 8. STATE SYNCHRONIZATION & CONTROLS
+      // =====================================================================
+      function stopPlayback() {
+        state.isPlaying = false;
+        if (state.playTimer) {
+          clearInterval(state.playTimer);
+          state.playTimer = null;
+        }
+        playIconSvg.classList.remove('hidden');
+        pauseIconSvg.classList.add('hidden');
+      }
+
+      function togglePlayback() {
+        if (state.isPlaying) {
+          stopPlayback();
+          return;
+        }
+        const meta = FRACTAL_META[state.type];
+        if (state.iter >= meta.maxIter) {
+          setIteration(meta.minIter);
+        }
+        state.isPlaying = true;
+        playIconSvg.classList.add('hidden');
+        pauseIconSvg.classList.remove('hidden');
+
+        const delay = meta.maxIter > 10 ? 520 : 820;
+        state.playTimer = setInterval(() => {
+          if (state.iter < meta.maxIter) {
+            setIteration(state.iter + 1);
+          } else {
+            stopPlayback();
+          }
+        }, delay);
+      }
+
+      function setIteration(val) {
+        const meta = FRACTAL_META[state.type];
+        const next = Math.max(meta.minIter, Math.min(meta.maxIter, parseInt(val, 10) || 0));
+        state.iter = next;
+        iterSlider.value = next;
+        prevStepBtn.disabled = next <= meta.minIter;
+        nextStepBtn.disabled = next >= meta.maxIter;
+        updateInspector();
+        renderCanvas();
+      }
+
+      function updateKochModeUI() {
+        document.querySelectorAll('.koch-mode-btn').forEach(btn => {
+          const active = btn.dataset.kochMode === state.kochMode;
+          btn.className = active
+            ? 'koch-mode-btn px-2.5 py-1 rounded font-semibold cursor-pointer transition bg-paper-50 dark:bg-obsidian-800 text-stone-900 dark:text-slate-100 shadow-sm'
+            : 'koch-mode-btn px-2.5 py-1 rounded font-medium cursor-pointer transition text-stone-500 dark:text-slate-400 hover:text-stone-800 dark:hover:text-slate-200';
+        });
+        const showCircleControl = state.type === 'koch' && state.kochMode === 'snowflake';
+        boundingCircleRow.classList.toggle('hidden', !showCircleControl);
+        boundingCircleRow.classList.toggle('flex', showCircleControl);
+      }
+
+      function updatePaletteUI() {
+        document.querySelectorAll('.palette-card').forEach(card => {
+          const active = card.dataset.palette === state.palette;
+          card.className = active
+            ? 'palette-card p-2.5 rounded-lg border-2 border-stone-900 dark:border-slate-100 bg-paper-100 dark:bg-obsidian-800 text-left transition cursor-pointer'
+            : 'palette-card p-2.5 rounded-lg border border-paper-200 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-900/40 hover:bg-paper-100 dark:hover:bg-obsidian-800/60 text-left transition cursor-pointer';
+        });
+      }
+
+      function switchFractal(type) {
+        if (!FRACTAL_META[type]) return;
+        stopPlayback();
+        state.type = type;
+        const meta = FRACTAL_META[type];
+
+        // Update both desktop & mobile nav buttons
+        document.querySelectorAll('.fractal-tab').forEach(btn => {
+          const active = btn.dataset.fractal === type;
+          const isMobile = btn.closest('nav').parentElement.classList.contains('md:hidden');
+          if (isMobile) {
+            btn.className = active
+              ? 'fractal-tab px-2.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer bg-stone-900 dark:bg-slate-100 text-paper-50 dark:text-obsidian-950'
+              : 'fractal-tab px-2.5 py-1.5 rounded-md text-xs font-medium transition cursor-pointer text-stone-600 dark:text-slate-400';
+          } else {
+            btn.className = active
+              ? 'fractal-tab flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer bg-paper-50 dark:bg-obsidian-800 text-stone-900 dark:text-slate-100 shadow-sm'
+              : 'fractal-tab flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer text-stone-500 dark:text-slate-400 hover:text-stone-900 dark:hover:text-slate-100';
+          }
+        });
+
+        // Toggle fractal-specific inspector controls
+        kochVariantRow.classList.toggle('hidden', type !== 'koch');
+        kochVariantRow.classList.toggle('flex', type === 'koch');
+        treeParamsBlock.classList.toggle('hidden', type !== 'tree');
+        updateKochModeUI();
+
+        iterSlider.min = meta.minIter;
+        iterSlider.max = meta.maxIter;
+
+        // Instant view reset on fractal switch
+        state.view = { x: 0, y: 0, scale: 1 };
+        state.targetView = { x: 0, y: 0, scale: 1 };
+        setIteration(meta.defaultIter);
+      }
+
+      function switchInspectorPanel(panelName) {
+        state.activePanel = panelName;
+        document.querySelectorAll('.inspector-panel').forEach(el => {
+          el.classList.toggle('hidden', el.id !== `panel-${panelName}`);
+        });
+        document.querySelectorAll('.inspector-tab').forEach(btn => {
+          const active = btn.dataset.panel === panelName;
+          btn.className = active
+            ? 'inspector-tab pb-2.5 text-xs font-semibold border-b-2 border-stone-900 dark:border-slate-100 text-stone-900 dark:text-slate-100 transition cursor-pointer'
+            : 'inspector-tab pb-2.5 text-xs font-medium border-b-2 border-transparent text-stone-500 dark:text-slate-400 hover:text-stone-800 dark:hover:text-slate-200 transition cursor-pointer';
+        });
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        htmlEl.classList.toggle('dark', state.darkMode);
+        updateInspector();
+        renderCanvas();
+      }
+
+      // =====================================================================
+      // 9. INTERACTIVE PAN, ZOOM, PINCH & COORDINATE TRACKING
+      // =====================================================================
+      function zoomAt(screenX, screenY, factor, smooth = false) {
+        const rect = canvasViewport.getBoundingClientRect();
+        const cx = rect.width * 0.5;
+        const cy = rect.height * 0.5;
+
+        const base = smooth ? state.targetView : state.view;
+        const wx = (screenX - cx - base.x) / base.scale;
+        const wy = (screenY - cy - base.y) / base.scale;
+        const nextScale = Math.max(0.3, Math.min(250, base.scale * factor));
+        const nextX = screenX - cx - wx * nextScale;
+        const nextY = screenY - cy - wy * nextScale;
+
+        if (smooth) {
+          animateCameraTo(nextX, nextY, nextScale);
+        } else {
+          state.animatingCamera = false;
+          state.view = { x: nextX, y: nextY, scale: nextScale };
+          state.targetView = { x: nextX, y: nextY, scale: nextScale };
+          renderCanvas();
+        }
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        state.isDragging = true;
+        state.animatingCamera = false;
+        state.lastPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const rect = canvasViewport.getBoundingClientRect();
+        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          const baseUnit = getBaseUnit(rect.width, rect.height);
+          const worldScale = baseUnit * state.view.scale;
+          const mx = (e.clientX - rect.left - rect.width * 0.5 - state.view.x) / worldScale;
+          const my = -((e.clientY - rect.top - rect.height * 0.5 - state.view.y) / worldScale);
+          coordReadout.textContent = `x: ${mx >= 0 ? ' ' : ''}${mx.toFixed(3)}   y: ${my >= 0 ? ' ' : ''}${my.toFixed(3)}`;
+        }
+
+        if (!state.isDragging) return;
+        const dx = e.clientX - state.lastPointer.x;
+        const dy = e.clientY - state.lastPointer.y;
+        state.lastPointer = { x: e.clientX, y: e.clientY };
+        state.view.x += dx;
+        state.view.y += dy;
+        state.targetView.x = state.view.x;
+        state.targetView.y = state.view.y;
+        renderCanvas();
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      canvas.addEventListener('dblclick', (e) => {
+        const rect = canvasViewport.getBoundingClientRect();
+        zoomAt(e.clientX - rect.left, e.clientY - rect.top, 2.0, true);
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = canvasViewport.getBoundingClientRect();
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+        zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor, false);
+      }, { passive: false });
+
+      // Touch pan & two-finger pinch zoom
+      const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+      canvas.addEventListener('touchstart', (e) => {
+        state.animatingCamera = false;
+        if (e.touches.length === 1) {
+          state.isDragging = true;
+          state.pinchDist = null;
+          state.lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        } else if (e.touches.length === 2) {
+          state.isDragging = false;
+          state.pinchDist = touchDist(e.touches[0], e.touches[1]);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && state.isDragging) {
+          const dx = e.touches[0].clientX - state.lastPointer.x;
+          const dy = e.touches[0].clientY - state.lastPointer.y;
+          state.lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          state.view.x += dx;
+          state.view.y += dy;
+          state.targetView.x = state.view.x;
+          state.targetView.y = state.view.y;
+          renderCanvas();
+        } else if (e.touches.length === 2 && state.pinchDist) {
+          const dist = touchDist(e.touches[0], e.touches[1]);
+          const factor = dist / state.pinchDist;
+          state.pinchDist = dist;
+          const rect = canvasViewport.getBoundingClientRect();
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5 - rect.left;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5 - rect.top;
+          zoomAt(midX, midY, factor, false);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0) {
+          state.isDragging = false;
+          state.pinchDist = null;
+        } else if (e.touches.length === 1) {
+          state.pinchDist = null;
+          state.isDragging = true;
+          state.lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      });
+
+      // =====================================================================
+      // 10. EVENT BINDINGS
+      // =====================================================================
+      document.querySelectorAll('.fractal-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchFractal(btn.dataset.fractal));
+      });
+
+      document.querySelectorAll('.inspector-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchInspectorPanel(btn.dataset.panel));
+      });
+
+      document.querySelectorAll('.koch-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.kochMode = btn.dataset.kochMode;
+          updateKochModeUI();
+          updateInspector();
+          renderCanvas();
+        });
+      });
+
+      document.querySelectorAll('.palette-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.palette = card.dataset.palette;
+          updatePaletteUI();
+          renderCanvas();
+        });
+      });
+
+      iterSlider.addEventListener('input', (e) => {
+        stopPlayback();
+        setIteration(e.target.value);
+      });
+
+      prevStepBtn.addEventListener('click', () => {
+        stopPlayback();
+        setIteration(state.iter - 1);
+      });
+
+      nextStepBtn.addEventListener('click', () => {
+        stopPlayback();
+        setIteration(state.iter + 1);
+      });
+
+      playBtn.addEventListener('click', togglePlayback);
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        const r = canvasViewport.getBoundingClientRect();
+        zoomAt(r.width * 0.5, r.height * 0.5, 1.5, true);
+      });
+
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        const r = canvasViewport.getBoundingClientRect();
+        zoomAt(r.width * 0.5, r.height * 0.5, 1 / 1.5, true);
+      });
+
+      document.getElementById('resetViewBtn').addEventListener('click', () => {
+        animateCameraTo(0, 0, 1);
+      });
+
+      document.getElementById('gridToggleBtn').addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        renderCanvas();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+      document.getElementById('exportPngBtn').addEventListener('click', () => exportImage(false));
+      document.getElementById('exportCurrentBtn').addEventListener('click', () => exportImage(false));
+      document.getElementById('exportCleanBtn').addEventListener('click', () => exportImage(true));
+
+      highlightToggle.addEventListener('change', (e) => {
+        state.highlightNew = e.target.checked;
+        renderCanvas();
+      });
+
+      circleToggle.addEventListener('change', (e) => {
+        state.showCircle = e.target.checked;
+        renderCanvas();
+      });
+
+      fillToggle.addEventListener('change', (e) => {
+        state.showFill = e.target.checked;
+        renderCanvas();
+      });
+
+      strokeSlider.addEventListener('input', (e) => {
+        state.strokeWidth = parseFloat(e.target.value);
+        strokeValLabel.textContent = `${state.strokeWidth.toFixed(1)} px`;
+        renderCanvas();
+      });
+
+      angleSlider.addEventListener('input', (e) => {
+        state.treeAngle = parseInt(e.target.value, 10);
+        angleValLabel.textContent = `${state.treeAngle}°`;
+        renderCanvas();
+      });
+
+      ratioSlider.addEventListener('input', (e) => {
+        state.treeRatio = parseFloat(e.target.value);
+        ratioValLabel.textContent = state.treeRatio.toFixed(2);
+        updateInspector();
+        renderCanvas();
+      });
+
+      // Keyboard navigation shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight') {
+          stopPlayback();
+          setIteration(state.iter + 1);
+        } else if (e.key === 'ArrowLeft') {
+          stopPlayback();
+          setIteration(state.iter - 1);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          togglePlayback();
+        } else if (e.key === '+' || e.key === '=') {
+          const r = canvasViewport.getBoundingClientRect();
+          zoomAt(r.width * 0.5, r.height * 0.5, 1.4, true);
+        } else if (e.key === '-') {
+          const r = canvasViewport.getBoundingClientRect();
+          zoomAt(r.width * 0.5, r.height * 0.5, 1 / 1.4, true);
+        } else if (e.key === '0') {
+          animateCameraTo(0, 0, 1);
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // =====================================================================
+      // 11. INITIALIZE STUDIO
+      // =====================================================================
+      window.addEventListener('load', () => {
+        updatePaletteUI();
+        resizeCanvas();
+        switchFractal('koch');
+      });
+    })();
+  </script>
+</body>
+</html>
